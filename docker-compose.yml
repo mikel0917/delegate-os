@@ -37,6 +37,21 @@ services:
     networks:
       - delegate
 
+  # === NEW — Flask data API for the dashboard (Phase 0 Seg 0.2) =============
+  api:
+    build: ./api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-delegate}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-delegate_os}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+    ports:
+      - "127.0.0.1:5000:5000"   # localhost only — front it with nginx on Vultr
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - delegate
+
   # === EXISTING — keep your current definition. Placeholder only. ===========
   n8n:
     image: n8nio/n8n:latest
