@@ -1,0 +1,61 @@
+# Delegate.OS — Docker Compose (Vultr stack)
+# ---------------------------------------------------------------------------
+# THIS SESSION'S CHANGE: add the `postgres` service ONLY.
+#
+# `n8n` and `crawl4ai` already run on your Vultr box. The blocks below are
+# PLACEHOLDERS — present only so this file is valid and so `postgres` shares a
+# network with them. Before deploying, REPLACE the n8n/crawl4ai blocks with
+# your real definitions (env, volumes, ports). Do NOT overwrite your working
+# config with these stubs.
+#
+# If your existing services already sit on a named network, either rename the
+# `delegate` network below to match it, or attach postgres to that network.
+#
+# Later phases add: kokoro-tts, api (Flask), dashboard (nginx) — see brief §4.
+# ---------------------------------------------------------------------------
+
+services:
+  # === NEW — provisioned this session (brief Phase 0) =======================
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-delegate_os}
+      POSTGRES_USER: ${POSTGRES_USER:-delegate}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # sql/*.sql run alphabetically on FIRST init only (001, 002, 003...).
+      - ./sql:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "127.0.0.1:5432:5432"   # localhost only — never expose Postgres publicly
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-delegate} -d ${POSTGRES_DB:-delegate_os}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - delegate
+
+  # === EXISTING — keep your current definition. Placeholder only. ===========
+  n8n:
+    image: n8nio/n8n:latest
+    restart: unless-stopped
+    networks:
+      - delegate
+    # ... your existing n8n env / volumes / ports go here — do not lose them ...
+
+  # === EXISTING — keep your current definition. Placeholder only. ===========
+  crawl4ai:
+    image: unclecode/crawl4ai:latest
+    restart: unless-stopped
+    networks:
+      - delegate
+    # ... your existing crawl4ai config goes here ...
+
+volumes:
+  pgdata:
+
+networks:
+  delegate:
+    driver: bridge

@@ -1,0 +1,29 @@
+# secrets — NEVER commit (brief §10)
+.env
+.env.*
+!.env.example
+*.pem
+kalshi_key.pem
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# node / vite
+node_modules/
+dashboard/dist/
+*.local
+
+# os / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# runtime artifacts
+*.log
+artifacts/
+backups/
